@@ -2,17 +2,16 @@
 #include <cstdlib>
 
 //--------------------------------------------------------------
-void ofApp::setup(){
+void ofApp::setup() {
 	ofSetWindowTitle("Country Facts");
 	ofSetFrameRate(60);
 	ofBackground(11, 20, 34);
 
-	//Load the font for the title 
+	//Load the font for the title
 	titleFont.load("fonts/LibreBaskerville-Bold.ttf", 36);
 
 	//Load the font for the search bar
 	searchFont.load("fonts/Montserrat-Regular.ttf", 24);
-	
 
 	//Country names
 	countryNames = {
@@ -24,16 +23,14 @@ void ofApp::setup(){
 		"India"
 	};
 
-     //Load country flag
-				   countryFlags.resize(6); // Resize the vector to hold 6 flags
+	//Load country flag
+	countryFlags.resize(6); // Resize the vector to hold 6 flags
 	countryFlags[0].load("flags/gb.png");
 	countryFlags[1].load("flags/italy.png");
 	countryFlags[2].load("flags/bg.png");
 	countryFlags[3].load("flags/russia.png");
 	countryFlags[4].load("flags/japan.png");
 	countryFlags[5].load("flags/in.png");
-	
-
 
 	countryFont.load("fonts/Montserrat-Regular.ttf", 12);
 
@@ -41,15 +38,13 @@ void ofApp::setup(){
 	const char * apiKey = std::getenv("REST_COUNTRIES_API_KEY");
 	if (apiKey != nullptr && apiKey[0] != '\0') {
 		ofLogNotice() << "API Key found successfully ";
-	}
-	else {
+	} else {
 		ofLogError() << "API Key not found.";
 	}
 }
 
 //--------------------------------------------------------------
-void ofApp::update(){
-
+void ofApp::update() {
 }
 
 //--------------------------------------------------------------
@@ -60,12 +55,10 @@ void ofApp::draw() {
 
 	titleFont.drawString("Country Facts", (ofGetWidth() - titleWidth) / 2, 80);
 
-	
-
 	//Selected country screen
 	if (selectedCountry >= 0) {
 
-		//Country name 
+		//Country name
 		ofSetColor(233, 211, 155);
 
 		string name = countryNames[selectedCountry];
@@ -73,13 +66,20 @@ void ofApp::draw() {
 
 		titleFont.drawString(name,
 			(ofGetWidth() - nameWidth) / 2, 350);
+
+		//Display country information retrieved from the API
+		ofSetColor(233, 211, 155);
+
+		searchFont.drawString("Capital: " + capital, 250, 420);
+		searchFont.drawString("Population: " + population, 250, 470);
+		searchFont.drawString("Currency: " + currency, 250, 520);
+		searchFont.drawString("Region: " + region, 250, 570);
+
 		//Country flag
 		ofSetColor(255);
 
 		float flagHeight = 150;
-		float flagWidt = flagHeight *
-			countryFlags[selectedCountry].getWidth() /
-			countryFlags[selectedCountry].getHeight();
+		float flagWidt = flagHeight * countryFlags[selectedCountry].getWidth() / countryFlags[selectedCountry].getHeight();
 
 		countryFlags[selectedCountry].draw(
 			(ofGetWidth() - flagWidt) / 2,
@@ -100,7 +100,6 @@ void ofApp::draw() {
 		countryFont.drawString("Back", 90, 148);
 
 		return; // Exit the draw function to avoid drawing the country cards
-		
 	}
 
 	//Search bar border
@@ -180,118 +179,183 @@ void ofApp::draw() {
 }
 
 //--------------------------------------------------------------
-void ofApp::keyPressed(int key){
-
+void ofApp::keyPressed(int key) {
 }
 
 //--------------------------------------------------------------
-void ofApp::keyReleased(int key){
-
+void ofApp::keyReleased(int key) {
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseMoved(int x, int y ){
-
+void ofApp::mouseMoved(int x, int y) {
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseDragged(int x, int y, int button){
-
+void ofApp::mouseDragged(int x, int y, int button) {
 }
 
 //--------------------------------------------------------------
-void ofApp::mousePressed(int x, int y, int button){
+void ofApp::mousePressed(int x, int y, int button) {
 	if (button != OF_MOUSE_BUTTON_LEFT) {
 		return;
 	}
 
-	 //Return to the home screen
+	//Return to the home screen
 	if (selectedCountry >= 0) {
 
 		ofRectangle backButton(60, 120, 120, 45);
 
 		if (backButton.inside(x, y)) {
 			selectedCountry = -1;
-
 		}
 
 		return; // Exit the function to avoid selecting a country while on the country screen
 	}
 
-		for (int i = 0; i < countryNames.size(); i++) {
+	for (int i = 0; i < countryNames.size(); i++) {
 
-			float cardX = 60 + (i % 3) * 300;
-			float cardY = 220 + (i / 3) * 220;
+		float cardX = 60 + (i % 3) * 300;
+		float cardY = 220 + (i / 3) * 220;
 
-			ofRectangle card(cardX, cardY, 280, 200);
+		ofRectangle card(cardX, cardY, 280, 200);
 
-			if (card.inside(x, y)) {
-				selectedCountry = i;
-				fetchCountryData(countryNames[i]);
+		if (card.inside(x, y)) {
+			selectedCountry = i;
+			fetchCountryData(countryNames[i]);
 
-				ofLogNotice() << "Selected country: "
-					          << countryNames[i];
-				
-				
-			}
+			ofLogNotice() << "Selected country: "
+						  << countryNames[i];
 		}
-	
-
+	}
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseReleased(int x, int y, int button){
-
+void ofApp::mouseReleased(int x, int y, int button) {
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseEntered(int x, int y){
-
+void ofApp::mouseEntered(int x, int y) {
 }
 
 //--------------------------------------------------------------
-void ofApp::mouseExited(int x, int y){
-
+void ofApp::mouseExited(int x, int y) {
 }
 
 //--------------------------------------------------------------
-void ofApp::windowResized(int w, int h){
-
+void ofApp::windowResized(int w, int h) {
 }
 
 //--------------------------------------------------------------
-void ofApp::gotMessage(ofMessage msg){
-
+void ofApp::gotMessage(ofMessage msg) {
 }
 
 //--------------------------------------------------------------
-void ofApp::dragEvent(ofDragInfo dragInfo){ 
-
+void ofApp::dragEvent(ofDragInfo dragInfo) {
 }
 
+// Fetch country data from REST Countries API
 void ofApp::fetchCountryData(string countryName) {
+
+	// Clear previous country data
+	capital = "";
+	population = "";
+	currency = "";
+	region = "";
+	errorMessage = "";
+
+	// Retriev the API key from the windows enviroment variable
 	const char * apiKey = std::getenv("REST_COUNTRIES_API_KEY");
 
+	//Check if the API key is missing or empty
 	if (apiKey == nullptr || apiKey[0] == '\0') {
 		errorMessage = "API key not found.";
 		return;
 	}
 
-	string url = "https://api.restcountries.com/countries/v5?q="
-		+ countryName + "&limit=1";
+	//Construct the API URL using the selected country name
+	string url = "https://api.restcountries.com/countries/v5/names.common/"
+		+ countryName;
+
+	ofStringReplace(url, " ", "%20");
 
 	ofLogNotice() << "Request URL: " << url;
 
+	//Create HTTP request
 	ofHttpRequest request(url, "countryRequest");
 	request.headers["Authorization"] = string("Bearer ") + apiKey;
 
+	//Send the HTTP request
 	ofURLFileLoader loader;
 	ofHttpResponse response = loader.handleRequest(request);
 
+	//Log the HTTP status code
 	ofLogNotice() << "HTTP Status" << response.status;
 
+	//Check if the API request was successful
 	if (response.status != 200) {
-		ofLogNotice() << "Response: " << response.data.getText();
-		
+		errorMessage = "Unable to load country data.";
+		return;
+	}
+
+	//Convert the API response to JSON
+	ofJson jsonData = ofJson::parse(response.data.getText(), nullptr, false);
+	ofLogNotice() << "JSON Data: " << jsonData.dump(4);
+
+	// Check if the JSON is valid
+	if (jsonData.is_discarded()) {
+		errorMessage = "Invalid JSON data.";
+		return;
+	}
+
+	// Check if the data exists
+	if (!jsonData.contains("data")) {
+		errorMessage = "No data found.";
+		return;
+	}
+
+	// Check if the objects field exists
+	if (!jsonData["data"].contains("objects")) {
+		errorMessage = "No country data found.";
+		return;
+	}
+
+	// Check if a country was found
+	if (jsonData["data"]["objects"].empty()) {
+		errorMessage = "Country not found.";
+		return;
+	}
+
+	//Get the country data
+	ofJson countryData = jsonData["data"]["objects"][0];
+
+	//Get the capital city
+	if (!countryData["capitals"].empty()) {
+		capital = countryData["capitals"][0]["name"].get<string>();
+
+	} else {
+		capital = "N/A";
+	}
+
+	ofLogNotice() << "Capital: " << capital;
+
+	//Get the population
+	if (countryData.contains("population")) {
+		population = countryData["population"].dump();
+	} else {
+		population = "N/A";
+	}
+
+	//Get the currency
+	if (!countryData["currencies"].empty()) {
+		currency = countryData["currencies"][0]["name"].get<string>();
+	} else {
+		currency = "N/A";
+	}
+
+	//Get the region
+	if (countryData.contains("region")) {
+		region = countryData["region"].get<string>();
+	} else {
+		region = "N/A";
 	}
 }
