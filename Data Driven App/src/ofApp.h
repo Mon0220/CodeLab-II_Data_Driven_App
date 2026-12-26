@@ -20,6 +20,13 @@ class ofApp : public ofBaseApp{
 	 string population;
 	 string currency;
 	 string region;
+	 string searchText = "";
+	 bool searchActive = false;
+	 bool showSearchResults = false;
+	 string searchCountryName = "";
+
+	 //Store the flag of the search country
+	 ofImage searchCountryFlag;
 
 	 //API eror message
 	 string errorMessage;

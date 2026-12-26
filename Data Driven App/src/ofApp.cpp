@@ -55,13 +55,20 @@ void ofApp::draw() {
 
 	titleFont.drawString("Country Facts", (ofGetWidth() - titleWidth) / 2, 80);
 
-	//Selected country screen
-	if (selectedCountry >= 0) {
+	//Show the country screen if a card is selected or a country is found using the search bar
+	if (selectedCountry >= 0 || showSearchResults) {
 
 		//Country name
 		ofSetColor(233, 211, 155);
 
-		string name = countryNames[selectedCountry];
+		// Use the country name from the search bar
+		string name = searchCountryName;
+
+		//use the card's country name if a card is selected
+		if (selectedCountry >= 0) {
+			name = countryNames[selectedCountry];
+		}
+
 		float nameWidth = titleFont.stringWidth(name);
 
 		titleFont.drawString(name,
@@ -76,14 +83,30 @@ void ofApp::draw() {
 		searchFont.drawString("Region: " + region, 250, 570);
 
 		//Country flag
+		//Display the flag only when a country card is selected
+		if (selectedCountry >= 0) {
 		ofSetColor(255);
 
 		float flagHeight = 150;
-		float flagWidt = flagHeight * countryFlags[selectedCountry].getWidth() / countryFlags[selectedCountry].getHeight();
+		float flagWidth = flagHeight * countryFlags[selectedCountry].getWidth() / countryFlags[selectedCountry].getHeight();
 
 		countryFlags[selectedCountry].draw(
-			(ofGetWidth() - flagWidt) / 2,
-			150, flagWidt, flagHeight);
+			(ofGetWidth() - flagWidth) / 2,
+			150, flagWidth, flagHeight);
+		}
+
+		//Display the flag of the searched country
+		if (showSearchResults) {
+			if (searchCountryFlag.isAllocated()) {
+
+					ofSetColor(255);
+					float flagHeight = 150;
+					float flagWidth = flagHeight * searchCountryFlag.getWidth() / searchCountryFlag.getHeight();
+					searchCountryFlag.draw(
+						(ofGetWidth() - flagWidth) / 2,
+						150, flagWidth, flagHeight);
+				}
+		}
 
 		//Back button
 		ofSetColor(104, 156, 159, 65);
@@ -113,8 +136,20 @@ void ofApp::draw() {
 	ofDrawRectRounded(150, 120, 700, 55, 12);
 
 	//Search placeholder
-	ofSetColor(177, 201, 204);
-	searchFont.drawString("Search for a country...", 175, 152);
+	ofSetColor(233, 211, 155);
+	if (searchText.empty()) {
+		searchFont.drawString("Search for a country....", 175, 152);
+		
+	} else {
+		searchFont.drawString(searchText, 175, 152);
+	}
+
+	// Show the cursor when the search bar is active
+	if (searchActive) {
+		float cursorX = 175 + searchFont.stringWidth(searchText);
+		ofSetColor(233, 211, 155);
+		ofDrawLine(cursorX, 132, cursorX, 157);
+	}
 
 	//Search icon
 	ofSetColor(233, 211, 155);
@@ -180,6 +215,40 @@ void ofApp::draw() {
 
 //--------------------------------------------------------------
 void ofApp::keyPressed(int key) {
+	if (selectedCountry >= 0) {
+		return;
+	}
+
+	if (!searchActive) {
+		return;
+	}
+
+	//Search for a country when "Enter" is pressed
+	if (key == OF_KEY_RETURN) {
+		if (!searchText.empty()) {
+			fetchCountryData(searchText);
+
+			if (errorMessage.empty()) {
+				searchCountryName = searchText;
+				showSearchResults = true;
+				searchActive = false;
+			}
+			ofLogNotice() << "Searching for:" << searchText;
+		}
+		return;
+	}
+
+	//Delete the last character
+	if (key == OF_KEY_BACKSPACE) {
+		if (!searchText.empty()) {
+			searchText.pop_back();
+		}
+	}
+
+	//Add letters and space
+	else if (key >= 32 && key <= 126) {
+		searchText += char(key);
+	}
 }
 
 //--------------------------------------------------------------
@@ -199,14 +268,26 @@ void ofApp::mousePressed(int x, int y, int button) {
 	if (button != OF_MOUSE_BUTTON_LEFT) {
 		return;
 	}
+	// Activate the search bar
+	if (selectedCountry == -1) {
+		ofRectangle searchBar(150, 120, 700, 55);
+		searchActive = searchBar.inside(x, y);
+		ofLogNotice() << "Search bar active: " << searchActive;
+	}
 
-	//Return to the home screen
-	if (selectedCountry >= 0) {
+	//Return to the home screen from a card or search result
+	if (selectedCountry >= 0 || showSearchResults) {
 
 		ofRectangle backButton(60, 120, 120, 45);
 
 		if (backButton.inside(x, y)) {
+			// Reset the selected country
 			selectedCountry = -1;
+
+			// Reset the search results
+			showSearchResults = false;
+			searchActive = false;
+			searchText = "";
 		}
 
 		return; // Exit the function to avoid selecting a country while on the country screen
@@ -357,5 +438,15 @@ void ofApp::fetchCountryData(string countryName) {
 		region = countryData["region"].get<string>();
 	} else {
 		region = "N/A";
+	}
+
+	//Load the flag from the API
+	searchCountryFlag.clear();
+
+	if (countryData.contains("flag")) {
+		if (countryData["flag"].contains("url_png")) {
+			string flagUrl = countryData["flag"]["url_png"].get<string>();
+			searchCountryFlag.load(flagUrl);
+		}
 	}
 }
