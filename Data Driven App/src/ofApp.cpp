@@ -163,6 +163,12 @@ void ofApp::draw() {
 
 	ofSetLineWidth(1);
 
+	//Display an error message if the search fails
+	if (!errorMessage.empty()) {
+		ofSetColor(255, 120, 120);
+		countryFont.drawString(errorMessage, 150, 200);
+	}
+
 	// Draw country cards
 	ofEnableAlphaBlending();
 
@@ -273,6 +279,20 @@ void ofApp::mousePressed(int x, int y, int button) {
 		ofRectangle searchBar(150, 120, 700, 55);
 		searchActive = searchBar.inside(x, y);
 		ofLogNotice() << "Search bar active: " << searchActive;
+	}
+
+	//Search when the search icon is clicked
+	if (selectedCountry == -1 && !showSearchResults) {
+
+		ofRectangle searchIcon(795, 120, 55, 55);
+
+		if (searchIcon.inside(x, y)) {
+			if (!searchText.empty()) {
+				keyPressed(OF_KEY_RETURN);
+			}
+			return;
+		}
+
 	}
 
 	//Return to the home screen from a card or search result
