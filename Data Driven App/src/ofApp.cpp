@@ -74,6 +74,18 @@ void ofApp::draw() {
 		titleFont.drawString(name,
 			(ofGetWidth() - nameWidth) / 2, 350);
 
+		//Draw the country information panel
+		ofFill();
+		ofSetColor(104, 156, 159, 65);
+		ofDrawRectRounded(200, 380, 600, 230, 15);
+
+		//Draw the gold border
+		ofNoFill();
+		ofSetColor(180, 160, 110);
+		ofSetLineWidth(1);
+		ofDrawRectRounded(200, 380, 600, 230, 15);
+		ofFill();
+
 		//Display country information retrieved from the API
 		ofSetColor(233, 211, 155);
 
@@ -321,8 +333,14 @@ void ofApp::mousePressed(int x, int y, int button) {
 		ofRectangle card(cardX, cardY, 280, 200);
 
 		if (card.inside(x, y)) {
-			selectedCountry = i;
+
+			//Retrieve country data from the API
 			fetchCountryData(countryNames[i]);
+
+			//Open the country screen only if the request is successful
+			if (errorMessage.empty()) {
+				selectedCountry = i;
+			}
 
 			ofLogNotice() << "Selected country: "
 						  << countryNames[i];
@@ -442,6 +460,11 @@ void ofApp::fetchCountryData(string countryName) {
 	//Get the population
 	if (countryData.contains("population")) {
 		population = countryData["population"].dump();
+
+		//Add commas to make the poppulation number more readable
+		for (int i = (int)population.length() - 3; i > 0; i -= 3) {
+			population.insert(i, ",");
+		}
 	} else {
 		population = "N/A";
 	}
