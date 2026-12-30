@@ -46,9 +46,10 @@ Country Facts is an interactive data-driven application developed for the CodeLa
 
 **3.Copy the Data Driven App folder into the apps/myApps directory inside openFrameworks.**
 
-**4.Create an account at https://restcountries.com/ and generate an API key. 5.Create a Windows user environment variable namedREST\_COUNTRIES\_API\_KEY and set its value to API key.**
+**4.Create an account at https://restcountries.com/ and generate an API key. 5.Create a Windows user environment variable namedREST\_COUNTRIES\_API\_KEY and set its value to your API key.**
 
 **6.Restart Visual Studio so that it can access the environment variable.**
+**7.Open the .sln file in Visual Studio and click Local Window Debugger to build and run the application.**
 
 
 
